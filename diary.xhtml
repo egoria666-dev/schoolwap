@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Мой журнал - Школьный WAP</title>
+    <link rel="icon" type="image/jpeg" href="school.jpg" />
+    <style type="text/css">
+        body {
+            background-color: #FFE49E;
+            color: #2B1D0E;
+        }
+        a {
+            color: #802B00;
+            font-weight: bold;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: #FFFDF5;
+        }
+        th, td {
+            border: 1px solid #8D6E63;
+            padding: 4px;
+            text-align: left;
+        }
+        th {
+            background-color: #F5D076;
+        }
+    </style>
+</head>
+<body>
+
+    <p><b>[ МОЙ ЖУРНАЛ ОЦЕНОК ]</b></p>
+    <hr/>
+
+    <form action="diary.xhtml" onsubmit="addMark(); return false;">
+        <p>
+            <b>Добавить оценку:</b><br/>
+            Предмет:<br/>
+            <select id="subject-select">
+                <option value="Русский язык">Русский язык</option>
+                <option value="Математика">Математика</option>
+                <option value="Литература">Литература</option>
+                <option value="Английский язык">Английский язык</option>
+                <option value="История">История</option>
+                <option value="Обществознание">Обществознание</option>
+                <option value="География">География</option>
+                <option value="Биология">Биология</option>
+                <option value="Физика">Физика</option>
+                <option value="Химия">Химия</option>
+                <option value="Информатика">Информатика</option>
+                <option value="ОБЗР">ОБЗР</option>
+                <option value="Труд">Труд</option>
+                <option value="Физкультура">Физкультура</option>
+            </select><br/><br/>
+            Оценка (от 1 до 5):<br/>
+            <input type="text" id="mark-input" size="4" maxlength="1" /><br/><br/>
+            <input type="submit" value="Записать в журнал" />
+        </p>
+    </form>
+
+    <hr/>
+
+    <div id="journal-table">Загрузка журнала...</div>
+
+    <hr/>
+
+    <p>
+        1. <a href="#" onclick="clearJournal(); return false;">Очистить весь журнал</a><br/>
+        2. <a href="index.xhtml">В Главную</a>
+    </p>
+
+    <script type="text/javascript">
+    //<![CDATA[
+        var subjects = [
+            "Русский язык", "Математика", "Литература", "Английский язык",
+            "История", "Обществознание", "География", "Биология",
+            "Физика", "Химия", "Информатика", "ОБЗР", "Труд", "Физкультура"
+        ];
+
+        var journalData = {};
+
+        function loadJournal() {
+            try {
+                var saved = localStorage.getItem("school_wap_journal");
+                if (saved) {
+                    journalData = JSON.parse(saved);
+                }
+            } catch (e) {
+                journalData = {};
+            }
+        }
+
+        function saveJournal() {
+            try {
+                localStorage.setItem("school_wap_journal", JSON.stringify(journalData));
+            } catch (e) {
+                alert("Браузер не поддерживает сохранение данных.");
+            }
+        }
+
+        function addMark() {
+            var subj = document.getElementById("subject-select").value;
+            var valStr = document.getElementById("mark-input").value.replace(/^\s+|\s+$/g, "");
+            var mark = parseInt(valStr, 10);
+
+            if (isNaN(mark) || mark < 1 || mark > 5) {
+                alert("Введи оценку цифрой от 1 до 5!");
+                return;
+            }
+
+            if (!journalData[subj]) {
+                journalData[subj] = [];
+            }
+            journalData[subj].push(mark);
+            saveJournal();
+
+            document.getElementById("mark-input").value = "";
+            renderTable();
+        }
+
+        function removeLast(subj) {
+            if (journalData[subj] && journalData[subj].length > 0) {
+                journalData[subj].pop();
+                saveJournal();
+                renderTable();
+            }
+        }
+
+        function clearJournal() {
+            if (confirm("Точно удалить все оценки из журнала?")) {
+                journalData = {};
+                saveJournal();
+                renderTable();
+            }
+        }
+
+        function renderTable() {
+            var html = "<table>";
+            html += "<tr><th>Предмет</th><th>Оценки</th><th>Ср. балл</th></tr>";
+
+            for (var i = 0; i < subjects.length; i++) {
+                var s = subjects[i];
+                var marks = journalData[s] || [];
+                var marksStr = marks.length > 0 ? marks.join(", ") : "-";
+                var avgStr = "-";
+
+                if (marks.length > 0) {
+                    var sum = 0;
+                    for (var j = 0; j < marks.length; j++) {
+                        sum += marks[j];
+                    }
+                    var avg = sum / marks.length;
+                    avgStr = "<b>" + avg.toFixed(2) + "</b>";
+                    marksStr += " <small>(<a href='#' onclick='removeLast(\"" + s + "\"); return false;'>удалить посл.</a>)</small>";
+                }
+
+                html += "<tr>";
+                html += "<td>" + s + "</td>";
+                html += "<td>" + marksStr + "</td>";
+                html += "<td>" + avgStr + "</td>";
+                html += "</tr>";
+            }
+
+            html += "</table>";
+            document.getElementById("journal-table").innerHTML = html;
+        }
+
+        loadJournal();
+        renderTable();
+    //]]>
+    </script>
+
+</body>
+</html>
